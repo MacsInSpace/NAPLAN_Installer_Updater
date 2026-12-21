@@ -59,6 +59,12 @@ curl -fsSL "https://raw.githubusercontent.com/MacsInSpace/NAPLAN_Installer_Updat
 - `--force`: reinstall even if the version is already current. Does not override the test window rule.
 - `--ignore-test-window`: allow replacing an installed browser during a test window. The daemon never does this.
 
+### Jamf Pro (or another MDM)
+Upload `bin/InstallNaplan.sh` as a script and run it from a policy, for example a Self Service
+"install latest" policy. Put any options in parameter 4 (e.g. `--force`). Jamf's own first three
+arguments are skipped, and the log is also written to the policy log. No daemon is needed for a
+run-on-demand setup; use `NAPLANnuke.sh` in a second policy to remove the browser.
+
 ## Uninstallation (Deep Clean)
 To completely remove the NAPLAN LDB and all associated files, run:
 

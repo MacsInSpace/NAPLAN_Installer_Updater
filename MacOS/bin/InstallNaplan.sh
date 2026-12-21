@@ -22,6 +22,11 @@
 #   * An installed browser is never replaced during a NAPLAN test window, and
 #     never while the browser is running.
 #   * A device with NO browser installed gets one, even during a test window.
+#
+# Jamf: the options above go in parameter 4, e.g. "--scheduled". Jamf's own
+#   first three arguments ("/", computer name, user name) are skipped, and the
+#   log is also written to the policy log.
+# Changed: 2026-12-21 CH - Jamf support (arguments and policy log)
 
 set -u
 export PATH="/usr/bin:/bin:/usr/sbin:/sbin"
@@ -234,7 +239,7 @@ log() {
     line="$(date '+%Y-%m-%d %H:%M:%S') - $1"
     echo "$line" >> "$LOG_FILE" 2>/dev/null
     # Also show it when a person is running this in Terminal.
-    if [ -t 1 ]; then echo "$line"; fi
+    if [ -t 1 ] || [ "${RUN_BY_JAMF:-}" = "1" ]; then echo "$line"; fi
     return 0
 }
 
@@ -341,6 +346,13 @@ refresh_windows() {
 
 # Allow tests to source this file for its functions without running anything.
 if [ "${NAPLAN_UPDATER_SOURCE_ONLY:-}" != "1" ]; then
+    # Run by Jamf: "/" computername username, then options in parameter 4
+    if [ "${1:-}" = "/" ]; then
+        RUN_BY_JAMF=1
+        JAMF_OPTS="${4:-}"
+        set --
+        for opt in $JAMF_OPTS; do set -- "$@" "$opt"; done
+    fi
     main "$@"
     exit $?
 fi
